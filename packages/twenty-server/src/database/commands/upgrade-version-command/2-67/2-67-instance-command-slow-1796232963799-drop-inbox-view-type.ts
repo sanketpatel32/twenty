@@ -6,7 +6,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 type WorkspaceIdRow = { workspaceId: string };
 
-@RegisteredInstanceCommand('2.67.0', 1796216509799, { type: 'slow' })
+@RegisteredInstanceCommand('2.67.0', 1796232963799, { type: 'slow' })
 export class DropInboxViewTypeSlowInstanceCommand implements SlowInstanceCommand {
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
