@@ -1,9 +1,11 @@
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
+import { DragDropItemSortableHandle } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableHandle';
+import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
-import { type MouseEvent } from 'react';
+import { type MouseEvent, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -61,6 +63,8 @@ export const MenuItemWithOptionDropdown = ({
   accent = 'default',
   className,
   isIconDisplayedOnHoverOnly = true,
+  isDragHandle = false,
+  isDragging = false,
   dropdownContent,
   dropdownId,
   LeftIcon,
@@ -82,11 +86,35 @@ export const MenuItemWithOptionDropdown = ({
     isDropdownOpenComponentState,
     dropdownId,
   );
+  const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
+
   const handleMenuItemClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    onClick?.(event);
+
+    if (!isDragging) {
+      onClick?.(event);
+    }
   };
+
+  const primaryListItem = (
+    <StyledPrimaryListItem
+      render={
+        isDefined(onClick) ? (
+          <button type="button" onClick={handleMenuItemClick} />
+        ) : undefined
+      }
+      color={accent === 'danger' ? 'danger' : 'neutral'}
+      focused={selected}
+      startIcon={
+        LeftComponent ??
+        (isDefined(LeftIcon) && <LeftIcon size={theme.icon.size.md} />)
+      }
+      hasSubmenu={hasSubMenu}
+    >
+      {text}
+    </StyledPrimaryListItem>
+  );
 
   return (
     <StyledMenuItemContainer
@@ -97,22 +125,13 @@ export const MenuItemWithOptionDropdown = ({
       focused={selected}
       showActions={!isIconDisplayedOnHoverOnly || isDropdownOpen}
     >
-      <StyledPrimaryListItem
-        render={
-          isDefined(onClick) ? (
-            <button type="button" onClick={handleMenuItemClick} />
-          ) : undefined
-        }
-        color={accent === 'danger' ? 'danger' : 'neutral'}
-        focused={selected}
-        startIcon={
-          LeftComponent ??
-          (isDefined(LeftIcon) && <LeftIcon size={theme.icon.size.md} />)
-        }
-        hasSubmenu={hasSubMenu}
-      >
-        {text}
-      </StyledPrimaryListItem>
+      {isDragHandle && isDefined(sortableHandleRef) ? (
+        <DragDropItemSortableHandle fill>
+          {primaryListItem}
+        </DragDropItemSortableHandle>
+      ) : (
+        primaryListItem
+      )}
       <div className="hoverable-buttons">
         <DropdownRoot dropdownId={dropdownId} type="menu">
           <Dropdown.Trigger

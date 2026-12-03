@@ -11,6 +11,8 @@ export type MenuItemWithOptionDropdownProps = {
   dropdownContent: ReactNode;
   dropdownId: string;
   isIconDisplayedOnHoverOnly?: boolean;
+  isDragHandle?: boolean;
+  isDragging?: boolean;
   isTooltipOpen?: boolean;
   LeftIcon?: IconComponent | null;
   LeftComponent?: ReactNode;

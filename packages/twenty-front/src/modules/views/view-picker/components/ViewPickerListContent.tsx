@@ -151,7 +151,7 @@ export const ViewPickerListContent = () => {
                     draggableId={view.id}
                     index={index}
                     isDragDisabled={workspaceViews.length === 1}
-                    itemComponent={
+                    itemComponent={({ isDragging }) => (
                       <ViewPickerOptionDropdown
                         view={view}
                         handleViewSelect={handleViewSelect}
@@ -159,8 +159,9 @@ export const ViewPickerListContent = () => {
                         isLastView={isLastView}
                         onEdit={handleEditViewButtonClick}
                         isCurrentView={isCurrentView}
+                        isDragging={isDragging}
                       />
-                    }
+                    )}
                   />
                 );
               })}
@@ -186,7 +187,7 @@ export const ViewPickerListContent = () => {
                     draggableId={view.id}
                     index={index}
                     isDragDisabled={unlistedViews.length === 1}
-                    itemComponent={
+                    itemComponent={({ isDragging }) => (
                       <ViewPickerOptionDropdown
                         view={view}
                         handleViewSelect={handleViewSelect}
@@ -194,8 +195,9 @@ export const ViewPickerListContent = () => {
                         isLastView={isLastView}
                         onEdit={handleEditViewButtonClick}
                         isCurrentView={isCurrentView}
+                        isDragging={isDragging}
                       />
-                    }
+                    )}
                   />
                 );
               })}

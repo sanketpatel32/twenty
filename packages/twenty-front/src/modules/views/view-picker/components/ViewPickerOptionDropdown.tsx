@@ -39,6 +39,7 @@ type ViewPickerOptionDropdownProps = {
   onEdit: (event: React.MouseEvent<HTMLElement>, viewId: string) => void;
   handleViewSelect: (viewId: string) => void;
   isCurrentView: boolean;
+  isDragging: boolean;
 };
 
 export const ViewPickerOptionDropdown = ({
@@ -48,6 +49,7 @@ export const ViewPickerOptionDropdown = ({
   view,
   handleViewSelect,
   isCurrentView,
+  isDragging,
 }: ViewPickerOptionDropdownProps) => {
   const dropdownId = `view-picker-options-${view.id}`;
 
@@ -110,6 +112,8 @@ export const ViewPickerOptionDropdown = ({
   return (
     <>
       <MenuItemWithOptionDropdown
+        isDragHandle
+        isDragging={isDragging}
         text={view.name}
         LeftComponent={
           <ApplicationStackIcon

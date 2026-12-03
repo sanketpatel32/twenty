@@ -39,7 +39,7 @@ export const DraggableItem = ({
       }
     },
     onDragEnd: () => {
-      setIsDragging(false);
+      requestAnimationFrame(() => setIsDragging(false));
     },
   });
 

@@ -1,10 +1,12 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider } from 'jotai';
 import { type MouseEvent } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components/MenuItemWithOptionDropdown';
+import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
+import { shouldPreventDragActivation } from '@/ui/utilities/drag-and-drop/utils/shouldPreventDragActivation';
 
 describe('MenuItemWithOptionDropdown', () => {
   it('activates the main native button with Enter and Space and preserves its explicit event boundary', async () => {
@@ -74,6 +76,82 @@ describe('MenuItemWithOptionDropdown', () => {
     await waitFor(() =>
       expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
     );
+  });
+
+  it('registers the main button as a drag handle so dragging can start from its label', () => {
+    const setHandleElement = jest.fn();
+
+    render(
+      <Provider store={createStore()}>
+        <DragDropItemSortableHandleRefContext.Provider value={setHandleElement}>
+          <MenuItemWithOptionDropdown
+            dropdownId="draggable-action-options"
+            isDragHandle
+            text="Current view"
+            onClick={jest.fn()}
+            dropdownContent={<Dropdown.ActionItem>Rename</Dropdown.ActionItem>}
+          />
+        </DragDropItemSortableHandleRefContext.Provider>
+      </Provider>,
+    );
+
+    const mainButton = screen.getByRole('button', { name: 'Current view' });
+    const registeredHandle = setHandleElement.mock.calls.at(-1)?.[0];
+
+    expect(registeredHandle).toBeInstanceOf(Element);
+    expect(registeredHandle).toContainElement(mainButton);
+
+    const labelTarget = mainButton.querySelector('span');
+
+    if (!(labelTarget instanceof Element)) {
+      throw new Error('The main button label must have an element target');
+    }
+
+    expect(
+      shouldPreventDragActivation(
+        { target: labelTarget },
+        { element: mainButton.parentElement, handle: registeredHandle },
+      ),
+    ).toBe(false);
+  });
+
+  it('activates the main button with a mouse click', () => {
+    const onClick = jest.fn();
+
+    render(
+      <Provider store={createStore()}>
+        <MenuItemWithOptionDropdown
+          dropdownId="click-action-options"
+          text="Current view"
+          onClick={onClick}
+          dropdownContent={<Dropdown.ActionItem>Rename</Dropdown.ActionItem>}
+        />
+      </Provider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Current view' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not activate the main button while dragging', () => {
+    const onClick = jest.fn();
+
+    render(
+      <Provider store={createStore()}>
+        <MenuItemWithOptionDropdown
+          dropdownId="dragged-action-options"
+          isDragging
+          text="Current view"
+          onClick={onClick}
+          dropdownContent={<Dropdown.ActionItem>Rename</Dropdown.ActionItem>}
+        />
+      </Provider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Current view' }));
+
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it('keeps caller-provided links as explicit content when there is no main action', () => {
